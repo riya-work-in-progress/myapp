@@ -35,6 +35,34 @@ app.post('/api/products', (req, res) => {
 }); // Define a POST route to add a new product to the list, returning the newly created product with a 201 status code
 
 
+// POST - Add multiple products at once
+app.post('/api/products/bulk', (req, res) => {
+
+    const newProducts = req.body;
+
+    if (!Array.isArray(newProducts) || newProducts.length === 0) {
+        return res.status(400).json({
+            message: "Please provide an array of products"
+        });
+    }
+
+    const addedProducts = newProducts.map((product, index) => ({
+        id: products.length === 0
+            ? index + 1
+            : Math.max(...products.map(p => p.id)) + index + 1,
+        name: product.name,
+        price: product.price
+    }));
+
+    products.push(...addedProducts);
+
+    res.status(201).json({
+        message: `${addedProducts.length} products added successfully`,
+        products: addedProducts
+    });
+
+}); //  Define a POST route to add multiple products at once, validating the input and returning the added products with a success message
+
 // GET - Read one product by ID
 app.get('/api/products/:id', (req, res) => {
     const productId = Number(req.params.id);
